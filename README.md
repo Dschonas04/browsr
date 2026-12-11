@@ -33,7 +33,8 @@ Das fertige Image für amd64 und arm64 liegt unter `ghcr.io/dschonas04/browsr`.
 | Variable | Standard | Wirkung |
 |---|---|---|
 | `MCP_TOKEN` | leer | Wenn gesetzt, braucht jede MCP-Anfrage `Authorization: Bearer <Token>` |
-| `VNC_PASSWORT` | leer | VNC-Passwort für noVNC, höchstens 8 Zeichen zählen |
+| `VNC_PASSWORT` | zufällig | VNC-Passwort für noVNC, höchstens 8 Zeichen zählen; leer erzeugt der Container eins und schreibt es ins Log |
+| `ERLAUBTE_HOSTS` | leer | ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen an `localhost`, `127.0.0.1` und `[::1]` an; weitere Namen hier, durch Komma getrennt |
 | `BREITE`, `HOEHE` | 1600, 1000 | Größe von Bildschirm und Browserfenster |
 | `MCP_ARGS` | leer | weitere Schalter für `playwright-mcp`, etwa `--ignore-https-errors` |
 | `MCP_BINDUNG`, `VNC_BINDUNG` | `127.0.0.1:8931`, `127.0.0.1:6080` | Adresse und Port auf dem Host (nur Compose) |

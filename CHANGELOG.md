@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.0.1
+
+- ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen mit lokalem Host und Origin an (Schutz gegen DNS-Rebinding)
+- VNC hat immer ein Passwort; ohne `VNC_PASSWORT` erzeugt der Container ein zufälliges
+
 ## 1.0.0
 
 - Chromium mit Playwright MCP 0.0.87 (Playwright 1.66) auf Xvfb, noVNC zum Zuschauen

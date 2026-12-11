@@ -9,6 +9,7 @@ services:
     environment:
       MCP_TOKEN: ${MCP_TOKEN:-}
       VNC_PASSWORT: ${VNC_PASSWORT:-}
+      ERLAUBTE_HOSTS: ${ERLAUBTE_HOSTS:-}
       BREITE: ${BREITE:-1600}
       HOEHE: ${HOEHE:-1000}
     ports:

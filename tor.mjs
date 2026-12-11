@@ -1,5 +1,5 @@
 // Tor vor Playwright MCP: prüft das Token und reicht alles an 127.0.0.1:8930 weiter.
-// Ohne MCP_TOKEN lässt es jede Anfrage durch.
+// Ohne MCP_TOKEN nimmt es nur Anfragen an lokale Namen (oder ERLAUBTE_HOSTS) an.
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 
@@ -7,6 +7,23 @@ const ZIEL_PORT = 8930;
 const PORT = Number(process.env.MCP_PORT || 8931);
 const TOKEN = process.env.MCP_TOKEN || '';
 const ERWARTET = Buffer.from(`Bearer ${TOKEN}`);
+// Ohne Token nur Anfragen an lokale Namen annehmen (Schutz gegen DNS-Rebinding aus einer Webseite).
+// Weitere Namen mit ERLAUBTE_HOSTS=name1,name2 (ohne Port).
+const LOKAL = new Set(['127.0.0.1', 'localhost', '[::1]']);
+for (const n of (process.env.ERLAUBTE_HOSTS || '').split(',')) if (n.trim()) LOKAL.add(n.trim().toLowerCase());
+
+function hostErlaubt(req) {
+  if (TOKEN) return true;
+  const host = (req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+  if (!LOKAL.has(host)) return false;
+  const herkunft = req.headers.origin;
+  if (!herkunft) return true;
+  try {
+    return LOKAL.has(new URL(herkunft).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
 
 function erlaubt(req) {
   if (!TOKEN) return true;
@@ -18,6 +35,11 @@ const server = http.createServer((req, res) => {
   if (req.url === '/gesund') {
     res.writeHead(200, { 'content-type': 'text/plain' });
     res.end('ok\n');
+    return;
+  }
+  if (!hostErlaubt(req)) {
+    res.writeHead(403, { 'content-type': 'text/plain' });
+    res.end('Host nicht erlaubt (ohne MCP_TOKEN nur lokale Namen oder ERLAUBTE_HOSTS)\n');
     return;
   }
   if (!erlaubt(req)) {

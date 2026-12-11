@@ -30,13 +30,14 @@ rm -f "$DATEN/profil/SingletonLock" "$DATEN/profil/SingletonSocket" "$DATEN/prof
 Xvfb :99 -screen 0 "${BREITE}x${HOEHE}x24" -nolisten tcp &
 for _ in $(seq 1 50); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 0.1; done
 
-vnc_args=(-display :99 -localhost -forever -shared -rfbport 5900 -quiet)
-if [ -n "${VNC_PASSWORT:-}" ]; then
-  x11vnc -storepasswd "$VNC_PASSWORT" "$HOME/.vnc-passwort" >/dev/null
-  vnc_args+=(-rfbauth "$HOME/.vnc-passwort")
-else
-  vnc_args+=(-nopw)
+# VNC immer mit Passwort: ohne VNC_PASSWORT ein zufälliges erzeugen und ins Log schreiben,
+# sonst könnte jede geöffnete Webseite per WebSocket auf localhost:6080 zugreifen
+if [ -z "${VNC_PASSWORT:-}" ]; then
+  VNC_PASSWORT="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | cut -c1-8)"
+  echo "VNC_PASSWORT nicht gesetzt, zufälliges Passwort für diesen Start: $VNC_PASSWORT"
 fi
+x11vnc -storepasswd "$VNC_PASSWORT" "$HOME/.vnc-passwort" >/dev/null
+vnc_args=(-display :99 -localhost -forever -shared -rfbport 5900 -quiet -rfbauth "$HOME/.vnc-passwort")
 x11vnc "${vnc_args[@]}" &
 
 websockify --web /usr/share/novnc 6080 127.0.0.1:5900 >/dev/null 2>&1 &

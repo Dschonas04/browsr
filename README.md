@@ -37,6 +37,7 @@ Das fertige Image für amd64 und arm64 liegt unter `ghcr.io/dschonas04/browsr`.
 | `ERLAUBTE_HOSTS` | leer | ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen an `localhost`, `127.0.0.1` und `[::1]` an; weitere Namen hier, durch Komma getrennt |
 | `TOR` | `nein` | `ja` startet Tor im Container, Chromium geht dann über SOCKS5 ins Netz |
 | `TOR_UMGEHEN` | lokales Netz | Ziele, die mit `TOR=ja` direkt gehen, durch Komma getrennt |
+| `TOR_DIREKT_NETZE` | `10.0.0.0/8 172.16.0.0/12 192.168.0.0/16` | Netze, die mit `TOR=ja` an der Sperre vorbei direkt erreichbar sind, durch Leerzeichen getrennt |
 | `TOR_EXTRA` | leer | weitere Zeilen für die torrc, etwa `ExitNodes {de}` |
 | `BREITE`, `HOEHE` | 1600, 1000 | Größe von Bildschirm und Browserfenster |
 | `MCP_ARGS` | leer | weitere Schalter für `playwright-mcp`, etwa `--ignore-https-errors` |
@@ -57,8 +58,15 @@ Namen ohne Punkt, `localhost`, `*.fritz.box`, `*.local` und die privaten Netze 1
 172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt in `/daten/tor`, damit die
 Eintrittsknoten über Neustarts gleich bleiben.
 
-WebRTC ist mit `TOR=ja` abgeschaltet (`ohne-webrtc.js` als Init-Skript in jeder Seite), weil es
-per UDP an Tor vorbei die echte Adresse verraten würde. Videoanrufe und Kamera gehen dann nicht.
+Mit `TOR=ja` setzt der Container beim Start eine Netzwerksperre (iptables im eigenen
+Netz-Namensraum): ins Internet darf nur der Tor-Prozess (Benutzer `debian-tor`), alle anderen
+Prozesse erreichen nur Loopback und die Netze aus `TOR_DIREKT_NETZE`. Was am Proxy vorbei
+will, etwa WebRTC per UDP, wird abgewiesen. Dafür braucht der Container `cap_add: [NET_ADMIN]`
+(steht in `docker-compose.yml`); fehlt die Fähigkeit, startet er mit `TOR=ja` nicht.
+Zusätzlich nimmt `ohne-webrtc.js` WebRTC aus jeder Seite. Videoanrufe und Kamera gehen dann nicht.
+
+Der Container startet als root, setzt Sperre und Tor auf und startet den Rest mit `setpriv`
+ohne Fähigkeiten als Benutzer `node`.
 
 Ob es greift, zeigt `https://check.torproject.org/api/ip` im Browser (`"IsTor":true`).
 Viele Seiten sperren Tor-Ausgänge oder zeigen dort Captchas, und Seiten laden langsamer.
@@ -76,7 +84,7 @@ Andere Clients bekommen dieselbe Adresse als MCP-Server vom Typ `http`.
 
 ## Aufbau
 
-`start.sh` startet Xvfb, x11vnc, websockify mit noVNC, wahlweise Tor, Playwright MCP auf
+`wurzel.sh` setzt bei `TOR=ja` die Netzwerksperre und startet Tor, danach startet `start.sh` Xvfb, x11vnc, websockify mit noVNC, Playwright MCP auf
 `127.0.0.1:8930` und `pforte.mjs`. Die Pforte nimmt Port 8931 an, prüft das Token und reicht die Anfrage an
 Playwright MCP weiter. Endet einer der Prozesse, beendet sich der Container, und
 `restart: unless-stopped` startet ihn neu.

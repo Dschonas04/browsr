@@ -42,36 +42,28 @@ x11vnc "${vnc_args[@]}" &
 
 websockify --web /usr/share/novnc 6080 127.0.0.1:5900 >/dev/null 2>&1 &
 
-# Tor als Proxy (TOR=ja): Chromium geht über SOCKS5 ins Netz, die Namensauflösung macht
-# der Tor-Ausgang. Ziele aus TOR_UMGEHEN (lokales Netz, Namen ohne Punkt) gehen direkt.
+# Tor als Proxy (TOR=ja): wurzel.sh hat Tor und die Netzwerksperre schon gestartet.
+# Chromium geht über SOCKS5 ins Netz, die Namensauflösung macht der Tor-Ausgang.
+# Ziele aus TOR_UMGEHEN (lokales Netz, Namen ohne Punkt) gehen direkt.
 proxy_args=()
 if [ "${TOR:-nein}" = "ja" ]; then
-  mkdir -p "$DATEN/tor"
-  chmod 700 "$DATEN/tor"
-  cat > "$HOME/torrc" <<TORRC
-SocksPort 127.0.0.1:9050
-DataDirectory $DATEN/tor
-Log notice file $HOME/tor.log
-AvoidDiskWrites 1
-${TOR_EXTRA:-}
-TORRC
-  : > "$HOME/tor.log"
-  tor -f "$HOME/torrc" --quiet &
   echo "Tor startet ..."
   for _ in $(seq 1 180); do
-    grep -q "Bootstrapped 100%" "$HOME/tor.log" && break
+    grep -q "Bootstrapped 100%" /run/browsr/tor.log && break
     sleep 1
   done
-  if grep -q "Bootstrapped 100%" "$HOME/tor.log"; then
+  if grep -q "Bootstrapped 100%" /run/browsr/tor.log; then
     echo "Tor verbunden"
   else
     echo "Tor nach 180 s nicht verbunden, letzter Stand:" >&2
-    tail -3 "$HOME/tor.log" >&2
+    tail -3 /run/browsr/tor.log >&2
     exit 1
   fi
+  # Endet Tor, endet auch der Container
+  ( while [ -d "/proc/${TOR_PID}" ]; do sleep 5; done; echo "Tor ist beendet" >&2 ) &
   umgehen="${TOR_UMGEHEN:-<local>,localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,*.fritz.box,*.local}"
-  # WebRTC schickt UDP am Proxy vorbei, STUN verrät so die echte Adresse. Startschalter und
-  # Richtlinie wirken in Chrome for Testing nicht, darum entfernt ein Init-Skript WebRTC aus jeder Seite.
+  # WebRTC schickt UDP am Proxy vorbei. Die Netzwerksperre verwirft das; das Init-Skript
+  # nimmt WebRTC zusätzlich aus jeder Seite, damit es gar nicht erst versucht wird.
   proxy_args=(--proxy-server socks5://127.0.0.1:9050 --proxy-bypass "$umgehen" --init-script /app/ohne-webrtc.js)
 fi
 

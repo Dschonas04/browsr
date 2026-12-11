@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.2.0
+
+- Netzwerksperre mit `TOR=ja`: ins Internet darf nur Tor, alles andere erreicht nur Loopback und `TOR_DIREKT_NETZE`; braucht `cap_add: [NET_ADMIN]`
+- Tor läuft als eigener Benutzer `debian-tor`, der Rest als `node` ohne Fähigkeiten
+
 ## 1.1.1
 
 - mit `TOR=ja` ist WebRTC abgeschaltet; vorher verriet ein STUN-Aufruf per UDP die echte Adresse am Tor-Proxy vorbei

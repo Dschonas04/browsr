@@ -1,0 +1,11 @@
+{
+  "name": "browsr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chromium mit Playwright MCP im Container, zum Zuschauen per noVNC",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@playwright/mcp": "0.0.87"
+  }
+}

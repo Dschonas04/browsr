@@ -1,0 +1,22 @@
+services:
+  browsr:
+    build: .
+    image: ghcr.io/dschonas04/browsr:latest
+    container_name: browsr
+    restart: unless-stopped
+    # Chromium braucht mehr als die 64 MB, die Docker sonst für /dev/shm gibt
+    shm_size: 1gb
+    environment:
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      VNC_PASSWORT: ${VNC_PASSWORT:-}
+      BREITE: ${BREITE:-1600}
+      HOEHE: ${HOEHE:-1000}
+    ports:
+      - "${MCP_BINDUNG:-127.0.0.1:8931}:8931"
+      - "${VNC_BINDUNG:-127.0.0.1:6080}:6080"
+    volumes:
+      - daten:/daten
+      - ./zertifikate:/zertifikate:ro
+
+volumes:
+  daten:

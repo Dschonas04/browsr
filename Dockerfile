@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      xvfb x11vnc novnc websockify tini libnss3-tools ca-certificates \
+      xvfb x11vnc novnc websockify tini tor libnss3-tools ca-certificates \
       fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
@@ -18,7 +18,7 @@ RUN npm ci --omit=dev \
  && chmod -R a+rX /ms-playwright \
  && rm -rf /var/lib/apt/lists/* /root/.npm /root/.cache
 
-COPY start.sh tor.mjs ./
+COPY start.sh pforte.mjs ./
 RUN chmod 755 start.sh \
  && mkdir -p /daten /zertifikate \
  && chown node:node /daten \

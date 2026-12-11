@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.1.0
+
+- Tor als Proxy: `TOR=ja` startet Tor im Container, Chromium geht über SOCKS5 ins Netz; lokale Ziele aus `TOR_UMGEHEN` gehen direkt
+- `tor.mjs` heißt jetzt `pforte.mjs`, damit es nicht mit Tor verwechselt wird
+
 ## 1.0.1
 
 - ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen mit lokalem Host und Origin an (Schutz gegen DNS-Rebinding)

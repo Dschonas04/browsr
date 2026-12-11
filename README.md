@@ -35,6 +35,9 @@ Das fertige Image für amd64 und arm64 liegt unter `ghcr.io/dschonas04/browsr`.
 | `MCP_TOKEN` | leer | Wenn gesetzt, braucht jede MCP-Anfrage `Authorization: Bearer <Token>` |
 | `VNC_PASSWORT` | zufällig | VNC-Passwort für noVNC, höchstens 8 Zeichen zählen; leer erzeugt der Container eins und schreibt es ins Log |
 | `ERLAUBTE_HOSTS` | leer | ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen an `localhost`, `127.0.0.1` und `[::1]` an; weitere Namen hier, durch Komma getrennt |
+| `TOR` | `nein` | `ja` startet Tor im Container, Chromium geht dann über SOCKS5 ins Netz |
+| `TOR_UMGEHEN` | lokales Netz | Ziele, die mit `TOR=ja` direkt gehen, durch Komma getrennt |
+| `TOR_EXTRA` | leer | weitere Zeilen für die torrc, etwa `ExitNodes {de}` |
 | `BREITE`, `HOEHE` | 1600, 1000 | Größe von Bildschirm und Browserfenster |
 | `MCP_ARGS` | leer | weitere Schalter für `playwright-mcp`, etwa `--ignore-https-errors` |
 | `MCP_BINDUNG`, `VNC_BINDUNG` | `127.0.0.1:8931`, `127.0.0.1:6080` | Adresse und Port auf dem Host (nur Compose) |
@@ -44,6 +47,18 @@ Das fertige Image für amd64 und arm64 liegt unter `ghcr.io/dschonas04/browsr`.
 Jede `*.crt`- oder `*.pem`-Datei im Ordner `zertifikate/` trägt der Container beim Start als
 vertrauenswürdige Stammzertifizierungsstelle in Chromium ein. So öffnen sich Seiten mit
 Zertifikaten einer eigenen CA ohne Warnung.
+
+## Tor
+
+Mit `TOR=ja` startet der Container Tor und wartet bis zu 180 Sekunden, bis die Verbindung
+steht. Chromium nutzt dann `socks5://127.0.0.1:9050`; auch die Namensauflösung läuft über
+den Tor-Ausgang. Direkt gehen nur die Ziele aus `TOR_UMGEHEN`, ohne Angabe sind das
+Namen ohne Punkt, `localhost`, `*.fritz.box`, `*.local` und die privaten Netze 10.0.0.0/8,
+172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt in `/daten/tor`, damit die
+Eintrittsknoten über Neustarts gleich bleiben.
+
+Ob es greift, zeigt `https://check.torproject.org/api/ip` im Browser (`"IsTor":true`).
+Viele Seiten sperren Tor-Ausgänge oder zeigen dort Captchas, und Seiten laden langsamer.
 
 ## Client einrichten
 
@@ -58,8 +73,8 @@ Andere Clients bekommen dieselbe Adresse als MCP-Server vom Typ `http`.
 
 ## Aufbau
 
-`start.sh` startet Xvfb, x11vnc, websockify mit noVNC, Playwright MCP auf `127.0.0.1:8930`
-und `tor.mjs`. Das Tor nimmt Port 8931 an, prüft das Token und reicht die Anfrage an
+`start.sh` startet Xvfb, x11vnc, websockify mit noVNC, wahlweise Tor, Playwright MCP auf
+`127.0.0.1:8930` und `pforte.mjs`. Die Pforte nimmt Port 8931 an, prüft das Token und reicht die Anfrage an
 Playwright MCP weiter. Endet einer der Prozesse, beendet sich der Container, und
 `restart: unless-stopped` startet ihn neu.
 

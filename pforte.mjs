@@ -1,4 +1,4 @@
-// Tor vor Playwright MCP: prüft das Token und reicht alles an 127.0.0.1:8930 weiter.
+// Pforte vor Playwright MCP: prüft das Token und reicht alles an 127.0.0.1:8930 weiter.
 // Ohne MCP_TOKEN nimmt es nur Anfragen an lokale Namen (oder ERLAUBTE_HOSTS) an.
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';

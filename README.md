@@ -55,14 +55,15 @@ Mit `TOR=ja` startet der Container Tor und wartet bis zu 180 Sekunden, bis die V
 steht. Chromium nutzt dann `socks5://127.0.0.1:9050`; auch die Namensauflösung läuft über
 den Tor-Ausgang. Direkt gehen nur die Ziele aus `TOR_UMGEHEN`, ohne Angabe sind das
 Namen ohne Punkt, `localhost`, `*.fritz.box`, `*.local` und die privaten Netze 10.0.0.0/8,
-172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt in `/daten/tor`, damit die
+172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt im eigenen Volume `/var/lib/tor`, damit die
 Eintrittsknoten über Neustarts gleich bleiben.
 
 Mit `TOR=ja` setzt der Container beim Start eine Netzwerksperre (iptables im eigenen
 Netz-Namensraum): ins Internet darf nur der Tor-Prozess (Benutzer `debian-tor`), alle anderen
 Prozesse erreichen nur Loopback und die Netze aus `TOR_DIREKT_NETZE`. Was am Proxy vorbei
 will, etwa WebRTC per UDP, wird abgewiesen. Dafür braucht der Container `cap_add: [NET_ADMIN]`
-(steht in `docker-compose.yml`); fehlt die Fähigkeit, startet er mit `TOR=ja` nicht.
+(steht in `docker-compose.yml`); fehlt die Fähigkeit, startet er mit `TOR=ja` nicht. Das gilt
+auch, wenn der Container IPv6 hat und `ip6tables` nicht geht.
 Zusätzlich nimmt `ohne-webrtc.js` WebRTC aus jeder Seite. Videoanrufe und Kamera gehen dann nicht.
 
 Der Container startet als root, setzt Sperre und Tor auf und startet den Rest mit `setpriv`

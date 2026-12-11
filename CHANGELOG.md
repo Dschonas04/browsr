@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.2.1
+
+- IPv6 ohne funktionierendes `ip6tables` bricht den Start mit `TOR=ja` ab, statt ungesperrt zu laufen
+- Tor-Zustand im eigenen Volume `/var/lib/tor` statt in `/daten/tor`, das der Benutzer `node` beschreiben kann
+
 ## 1.2.0
 
 - Netzwerksperre mit `TOR=ja`: ins Internet darf nur Tor, alles andere erreicht nur Loopback und `TOR_DIREKT_NETZE`; braucht `cap_add: [NET_ADMIN]`

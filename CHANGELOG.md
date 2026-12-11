@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+
+- mit `TOR=ja` ist WebRTC abgeschaltet; vorher verriet ein STUN-Aufruf per UDP die echte Adresse am Tor-Proxy vorbei
+
 ## 1.1.0
 
 - Tor als Proxy: `TOR=ja` startet Tor im Container, Chromium geht über SOCKS5 ins Netz; lokale Ziele aus `TOR_UMGEHEN` gehen direkt

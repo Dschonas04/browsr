@@ -70,7 +70,9 @@ TORRC
     exit 1
   fi
   umgehen="${TOR_UMGEHEN:-<local>,localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,*.fritz.box,*.local}"
-  proxy_args=(--proxy-server socks5://127.0.0.1:9050 --proxy-bypass "$umgehen")
+  # WebRTC schickt UDP am Proxy vorbei, STUN verrät so die echte Adresse. Startschalter und
+  # Richtlinie wirken in Chrome for Testing nicht, darum entfernt ein Init-Skript WebRTC aus jeder Seite.
+  proxy_args=(--proxy-server socks5://127.0.0.1:9050 --proxy-bypass "$umgehen" --init-script /app/ohne-webrtc.js)
 fi
 
 /app/node_modules/.bin/playwright-mcp \

@@ -57,6 +57,9 @@ Namen ohne Punkt, `localhost`, `*.fritz.box`, `*.local` und die privaten Netze 1
 172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt in `/daten/tor`, damit die
 Eintrittsknoten über Neustarts gleich bleiben.
 
+WebRTC ist mit `TOR=ja` abgeschaltet (`ohne-webrtc.js` als Init-Skript in jeder Seite), weil es
+per UDP an Tor vorbei die echte Adresse verraten würde. Videoanrufe und Kamera gehen dann nicht.
+
 Ob es greift, zeigt `https://check.torproject.org/api/ip` im Browser (`"IsTor":true`).
 Viele Seiten sperren Tor-Ausgänge oder zeigen dort Captchas, und Seiten laden langsamer.
 

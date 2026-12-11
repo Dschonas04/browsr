@@ -18,7 +18,7 @@ RUN npm ci --omit=dev \
  && chmod -R a+rX /ms-playwright \
  && rm -rf /var/lib/apt/lists/* /root/.npm /root/.cache
 
-COPY start.sh pforte.mjs ./
+COPY start.sh pforte.mjs ohne-webrtc.js ./
 RUN chmod 755 start.sh \
  && mkdir -p /daten /zertifikate \
  && chown node:node /daten \

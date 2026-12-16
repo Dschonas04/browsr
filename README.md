@@ -1,100 +1,106 @@
 # Browsr
 
-Chromium im Container, gesteuert über [Playwright MCP](https://github.com/microsoft/playwright-mcp).
-Ein KI-Agent (Claude Code, OpenCode oder ein anderer MCP-Client) öffnet damit Seiten, klickt,
-füllt Formulare aus und macht Screenshots. Der Browser läuft sichtbar auf einem virtuellen
-Bildschirm; über noVNC sieht man im eigenen Browser live zu.
+English · [Deutsch](README.de.md)
 
-| Port | Inhalt |
+[![Release](https://img.shields.io/github/v/release/Dschonas04/browsr?style=flat-square)](https://github.com/Dschonas04/browsr/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Image](https://img.shields.io/badge/ghcr.io-dschonas04%2Fbrowsr-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/Dschonas04/browsr/pkgs/container/browsr)
+
+A browser for your AI agent: Chromium in a container, driven through
+[Playwright MCP](https://github.com/microsoft/playwright-mcp). An agent (Claude Code, OpenCode
+or any other MCP client) opens pages, clicks, fills in forms and takes screenshots. The browser
+runs visibly on a virtual screen, and you can watch it live in your own browser via noVNC.
+
+| Port | Content |
 |---|---|
-| 8931 | MCP-Endpunkt `/mcp` (Streamable HTTP, `/sse` für ältere Clients), `/gesund` für Prüfungen |
-| 6080 | noVNC, Seite `/vnc.html` |
+| 8931 | MCP endpoint `/mcp` (Streamable HTTP, `/sse` for older clients), `/gesund` for health checks |
+| 6080 | noVNC, page `/vnc.html` |
 
-Das Profil liegt im Volume `/daten/profil`. Anmeldungen und Cookies bleiben deshalb über
-Neustarts erhalten. Screenshots und PDFs landen in `/daten/ausgabe`.
+The profile lives in the volume `/daten/profil`, so logins and cookies survive restarts.
+Screenshots and PDFs end up in `/daten/ausgabe`.
 
 ## Start
 
 ```sh
 git clone https://github.com/Dschonas04/browsr.git
 cd browsr
-cp beispiel.env .env     # Token und VNC-Passwort eintragen
+cp beispiel.env .env     # set token and VNC password
 docker compose up -d
 ```
 
-Ohne weitere Einstellungen lauschen beide Ports nur auf `127.0.0.1`. Für Zugriff aus dem
-Netz `MCP_BINDUNG` und `VNC_BINDUNG` setzen, zum Beispiel `0.0.0.0:8931`, und vorher
-`MCP_TOKEN` und `VNC_PASSWORT` vergeben.
+By default both ports listen on `127.0.0.1` only. For access from the network set
+`MCP_BINDUNG` and `VNC_BINDUNG`, e.g. `0.0.0.0:8931`, and set `MCP_TOKEN` and `VNC_PASSWORT`
+first.
 
-Das fertige Image für amd64 und arm64 liegt unter `ghcr.io/dschonas04/browsr`.
+The prebuilt image for amd64 and arm64 is `ghcr.io/dschonas04/browsr`.
 
-## Einstellungen
+## Settings
 
-| Variable | Standard | Wirkung |
+| Variable | Default | Effect |
 |---|---|---|
-| `MCP_TOKEN` | leer | Wenn gesetzt, braucht jede MCP-Anfrage `Authorization: Bearer <Token>` |
-| `VNC_PASSWORT` | zufällig | VNC-Passwort für noVNC, höchstens 8 Zeichen zählen; leer erzeugt der Container eins und schreibt es ins Log |
-| `ERLAUBTE_HOSTS` | leer | ohne `MCP_TOKEN` nimmt der MCP-Endpunkt nur Anfragen an `localhost`, `127.0.0.1` und `[::1]` an; weitere Namen hier, durch Komma getrennt |
-| `TOR` | `nein` | `ja` startet Tor im Container, Chromium geht dann über SOCKS5 ins Netz |
-| `TOR_UMGEHEN` | lokales Netz | Ziele, die mit `TOR=ja` direkt gehen, durch Komma getrennt |
-| `TOR_DIREKT_NETZE` | `10.0.0.0/8 172.16.0.0/12 192.168.0.0/16` | Netze, die mit `TOR=ja` an der Sperre vorbei direkt erreichbar sind, durch Leerzeichen getrennt |
-| `TOR_EXTRA` | leer | weitere Zeilen für die torrc, etwa `ExitNodes {de}` |
-| `BREITE`, `HOEHE` | 1600, 1000 | Größe von Bildschirm und Browserfenster |
-| `MCP_ARGS` | leer | weitere Schalter für `playwright-mcp`, etwa `--ignore-https-errors` |
-| `MCP_BINDUNG`, `VNC_BINDUNG` | `127.0.0.1:8931`, `127.0.0.1:6080` | Adresse und Port auf dem Host (nur Compose) |
+| `MCP_TOKEN` | empty | If set, every MCP request needs `Authorization: Bearer <token>` |
+| `VNC_PASSWORT` | random | VNC password for noVNC, only the first 8 characters count; if empty the container creates one and writes it to the log |
+| `ERLAUBTE_HOSTS` | empty | Without `MCP_TOKEN` the MCP endpoint only accepts requests for `localhost`, `127.0.0.1` and `[::1]`; more host names here, comma separated |
+| `TOR` | `nein` | `ja` starts Tor in the container, Chromium then goes out via SOCKS5 |
+| `TOR_UMGEHEN` | local network | Targets reached directly with `TOR=ja`, comma separated |
+| `TOR_DIREKT_NETZE` | `10.0.0.0/8 172.16.0.0/12 192.168.0.0/16` | Networks reachable directly past the lockdown with `TOR=ja`, space separated |
+| `TOR_EXTRA` | empty | Extra torrc lines, e.g. `ExitNodes {de}` |
+| `BREITE`, `HOEHE` | 1600, 1000 | Size of screen and browser window |
+| `MCP_ARGS` | empty | Extra flags for `playwright-mcp`, e.g. `--ignore-https-errors` |
+| `MCP_BINDUNG`, `VNC_BINDUNG` | `127.0.0.1:8931`, `127.0.0.1:6080` | Address and port on the host (Compose only) |
 
-## Eigene Zertifikate
+## Own certificates
 
-Jede `*.crt`- oder `*.pem`-Datei im Ordner `zertifikate/` trägt der Container beim Start als
-vertrauenswürdige Stammzertifizierungsstelle in Chromium ein. So öffnen sich Seiten mit
-Zertifikaten einer eigenen CA ohne Warnung.
+Every `*.crt` or `*.pem` file in the folder `zertifikate/` is added to Chromium as a trusted
+root CA on start. Pages with certificates from your own CA then open without a warning.
 
 ## Tor
 
-Mit `TOR=ja` startet der Container Tor und wartet bis zu 180 Sekunden, bis die Verbindung
-steht. Chromium nutzt dann `socks5://127.0.0.1:9050`; auch die Namensauflösung läuft über
-den Tor-Ausgang. Direkt gehen nur die Ziele aus `TOR_UMGEHEN`, ohne Angabe sind das
-Namen ohne Punkt, `localhost`, `*.fritz.box`, `*.local` und die privaten Netze 10.0.0.0/8,
-172.16.0.0/12 und 192.168.0.0/16. Der Tor-Zustand liegt im eigenen Volume `/var/lib/tor`, damit die
-Eintrittsknoten über Neustarts gleich bleiben.
+With `TOR=ja` the container starts Tor and waits up to 180 seconds for the circuit.
+Chromium then uses `socks5://127.0.0.1:9050`, and name resolution also goes through the Tor
+exit. Only the targets in `TOR_UMGEHEN` go direct; by default these are names without a dot,
+`localhost`, `*.fritz.box`, `*.local` and the private networks 10.0.0.0/8, 172.16.0.0/12 and
+192.168.0.0/16. Tor state lives in its own volume `/var/lib/tor`, so the entry guards stay the
+same across restarts.
 
-Mit `TOR=ja` setzt der Container beim Start eine Netzwerksperre (iptables im eigenen
-Netz-Namensraum): ins Internet darf nur der Tor-Prozess (Benutzer `debian-tor`), alle anderen
-Prozesse erreichen nur Loopback und die Netze aus `TOR_DIREKT_NETZE`. Was am Proxy vorbei
-will, etwa WebRTC per UDP, wird abgewiesen. Dafür braucht der Container `cap_add: [NET_ADMIN]`
-(steht in `docker-compose.yml`); fehlt die Fähigkeit, startet er mit `TOR=ja` nicht. Das gilt
-auch, wenn der Container IPv6 hat und `ip6tables` nicht geht.
-Zusätzlich nimmt `ohne-webrtc.js` WebRTC aus jeder Seite. Videoanrufe und Kamera gehen dann nicht.
+With `TOR=ja` the container also sets up a network lockdown on start (iptables in its own
+network namespace): only the Tor process (user `debian-tor`) may reach the internet, every
+other process only reaches loopback and the networks in `TOR_DIREKT_NETZE`. Anything trying to
+bypass the proxy, such as WebRTC over UDP, is rejected. This needs `cap_add: [NET_ADMIN]`
+(already in `docker-compose.yml`); without that capability the container refuses to start with
+`TOR=ja`. The same applies if the container has IPv6 and `ip6tables` does not work.
+In addition, `ohne-webrtc.js` removes WebRTC from every page. Video calls and cameras do not
+work then.
 
-Der Container startet als root, setzt Sperre und Tor auf und startet den Rest mit `setpriv`
-ohne Fähigkeiten als Benutzer `node`.
+The container starts as root, sets up the lockdown and Tor, and starts everything else with
+`setpriv` as user `node` without capabilities.
 
-Ob es greift, zeigt `https://check.torproject.org/api/ip` im Browser (`"IsTor":true`).
-Viele Seiten sperren Tor-Ausgänge oder zeigen dort Captchas, und Seiten laden langsamer.
+To check, open `https://check.torproject.org/api/ip` in the browser (`"IsTor":true`).
+Many sites block Tor exits or show captchas there, and pages load more slowly.
 
-## Client einrichten
+## Client setup
 
 Claude Code:
 
 ```sh
 claude mcp add --transport http browsr http://127.0.0.1:8931/mcp \
-  --header "Authorization: Bearer <Token>"
+  --header "Authorization: Bearer <token>"
 ```
 
-Andere Clients bekommen dieselbe Adresse als MCP-Server vom Typ `http`.
+Other clients get the same address as an MCP server of type `http`.
 
-## Aufbau
+## How it works
 
-`wurzel.sh` setzt bei `TOR=ja` die Netzwerksperre und startet Tor, danach startet `start.sh` Xvfb, x11vnc, websockify mit noVNC, Playwright MCP auf
-`127.0.0.1:8930` und `pforte.mjs`. Die Pforte nimmt Port 8931 an, prüft das Token und reicht die Anfrage an
-Playwright MCP weiter. Endet einer der Prozesse, beendet sich der Container, und
-`restart: unless-stopped` startet ihn neu.
+With `TOR=ja`, `wurzel.sh` sets up the lockdown and starts Tor. Then `start.sh` starts Xvfb,
+x11vnc, websockify with noVNC, Playwright MCP on `127.0.0.1:8930` and `pforte.mjs`. The gate
+(`pforte.mjs`) takes port 8931, checks the token and passes the request on to Playwright MCP.
+If any of these processes ends, the container exits and `restart: unless-stopped` starts it
+again.
 
-Chromium läuft als Benutzer `node` mit `--no-sandbox`, weil die Chromium-Sandbox im
-Container ohne zusätzliche Rechte nicht startet. Der Container selbst ist die Grenze.
-Wer dem Agenten fremde Seiten öffnen lässt, sollte ihm keine Konten im Profil geben, die er
-nicht nutzen soll.
+Chromium runs as user `node` with `--no-sandbox`, because the Chromium sandbox does not start
+in a container without extra privileges. The container itself is the boundary. If you let the
+agent open untrusted pages, do not leave accounts in its profile that it should not use.
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

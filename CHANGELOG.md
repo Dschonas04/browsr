@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.2
+
+- Abhängigkeiten aktualisiert
+
 ## 1.2.1
 
 - IPv6 ohne funktionierendes `ip6tables` bricht den Start mit `TOR=ja` ab, statt ungesperrt zu laufen
